@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Streak Tracker</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        /* Custom animations */
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 2s infinite;
+        }
+        .transition-all-300 {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-50 to-blue-100 flex flex-col items-center justify-center p-4 font-sans text-slate-800">
+
+    <!-- Main Card -->
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden transition-all-300 hover:shadow-2xl">
+        
+        <!-- Header -->
+        <div class="bg-indigo-600 p-6 text-white text-center relative overflow-hidden">
+            <!-- Background decoration -->
+            <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+                <div class="absolute top-[-20%] left-[-20%] w-64 h-64 bg-white rounded-full mix-blend-overlay filter blur-3xl"></div>
+                <div class="absolute bottom-[-20%] right-[-20%] w-64 h-64 bg-purple-400 rounded-full mix-blend-overlay filter blur-3xl"></div>
+            </div>
+            
+            <h1 class="text-2xl font-bold mb-1 relative z-10">Daily Tracker</h1>
+            <p id="date-display" class="text-indigo-200 text-sm relative z-10">Loading date...</p>
+        </div>
+
+        <!-- Content -->
+        <div class="p-8 flex flex-col items-center">
+            
+            <!-- Streak Circle -->
+            <div class="relative mb-6 group cursor-default">
+                <!-- Ping effect -->
+                <div id="streak-ping" class="hidden absolute inset-0 bg-orange-100 rounded-full animate-ping opacity-75"></div>
+                
+                <div id="streak-circle" class="relative flex items-center justify-center w-32 h-32 rounded-full border-4 bg-slate-50 border-slate-200 text-slate-300 transition-colors duration-500">
+                    <div class="text-center">
+                        <!-- Flame Icon (SVG) -->
+                        <svg id="flame-icon" class="mx-auto mb-1 fill-slate-300 transition-colors duration-500" width="40" height="40" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8.5 14.5A2.5 2.5 0 0011 17c1.38 0 2.5-1.12 2.5-2.5 0-.74-.33-1.39-.83-1.85-.5-.46-.67-1.15-.67-1.65 0-.56.25-1.07.67-1.42C13.56 9 14 8.28 14 7.5c0-2.67-2.33-4.5-5-4.5-1.76 0-3.26.8-4.11 2.02C4.33 6.09 4 7.23 4 8.5c0 3.31 2.69 6 6 6h.5v-2h-.5c-2.21 0-4-1.79-4-4 0-.88.27-1.69.74-2.36.46.68 1.15 1.16 1.93 1.34.46.11.93.06 1.33-.14.4-.2.7-.56.9-1.01.2-.46.3-.95.3-1.46 0-.25-.04-.5-.1-.73.65.68 1.05 1.59 1.05 2.58 0 .99-.81 1.79-1.8 1.79-.27 0-.53-.06-.77-.16-.24-.1-.5-.15-.77-.15a4.5 4.5 0 00-4.5 4.5c0 2.48 2.02 4.5 4.5 4.5s4.5-2.02 4.5-4.5c0-.99-.81-1.79-1.8-1.79-.99 0-1.8.81-1.8 1.8z" />
+                            <path d="M19.5 9.5c-2.48 0-4.5 2.02-4.5 4.5 0 2.48 2.02 4.5 4.5 4.5s4.5-2.02 4.5-4.5c0-2.48-2.02-4.5-4.5-4.5zm0 7c-1.38 0-2.5-1.12-2.5-2.5 0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" opacity=".3"/>
+                            <path d="M12 22c4.97 0 9-4.03 9-9 0-4.97-4.03-9-9-9-4.97 0-9 4.03-9 9 0 4.97 4.03 9 9 9z" opacity="0"/> <!-- Hitbox fixer -->
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" opacity="0"/> 
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20Z" fill="currentColor" opacity="0" />
+                            <!-- Simple Flame Path -->
+                            <path d="M12 23a7 7 0 0 1-7-7c0-3.87 3.13-7 7-7s7 3.13 7 7a7 7 0 0 1-7 7zm0-12c-2.76 0-5 2.24-5 5a5 5 0 0 0 5 5 5 5 0 0 0 5-5c0-2.76-2.24-5-5-5z" opacity="0" />
+                            <path d="M10.5 13.5c0 1.2.8 2.2 2 2.4V17h1v-1.1c1.2-.2 2-1.2 2-2.4h-1.5c0 .4-.3.7-.8.7-.5 0-.7-.3-.7-.7s.2-.7.7-.7c.5 0 .8-.3.8-.7s-.3-.8-.8-.8c-.5 0-.8.3-.8.7H10.5z" opacity="0" />
+                            <!-- Actual used flame vector for simpler look -->
+                            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 17c1.38 0 2.5-1.12 2.5-2.5 0-.74-.33-1.39-.83-1.85-.5-.46-.67-1.15-.67-1.65 0-.56.25-1.07.67-1.42C13.56 9 14 8.28 14 7.5c0-2.67-2.33-4.5-5-4.5-1.76 0-3.26.8-4.11 2.02C4.33 6.09 4 7.23 4 8.5c0 3.31 2.69 6 6 6h.5v-2h-.5c-2.21 0-4-1.79-4-4 0-.88.27-1.69.74-2.36.46.68 1.15 1.16 1.93 1.34.46.11.93.06 1.33-.14.4-.2.7-.56.9-1.01.2-.46.3-.95.3-1.46 0-.25-.04-.5-.1-.73.65.68 1.05 1.59 1.05 2.58 0 .99-.81 1.79-1.8 1.79-.27 0-.53-.06-.77-.16-.24-.1-.5-.15-.77-.15a4.5 4.5 0 0 0-4.5 4.5c0 2.48 2.02 4.5 4.5 4.5s4.5-2.02 4.5-4.5c0-.99-.81-1.79-1.8-1.79-.99 0-1.8.81-1.8 1.8z" />
+                        </svg>
+                        
+                        <span id="streak-number" class="text-4xl font-black block leading-none text-slate-400">0</span>
+                        <span id="streak-label" class="text-xs font-semibold uppercase tracking-wider opacity-60">Days</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message -->
+            <h2 id="status-message" class="text-xl font-semibold mb-6 text-center text-slate-700">Start your journey today!</h2>
+
+            <!-- Main Button -->
+            <button id="action-btn" class="relative w-full py-4 rounded-xl font-bold text-lg shadow-lg transform transition-all duration-200 flex items-center justify-center gap-3 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white hover:shadow-indigo-500/30">
+                <!-- Icon: Trophy -->
+                <svg id="btn-icon-trophy" class="animate-pulse" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                
+                <!-- Icon: Check (Hidden by default) -->
+                <svg id="btn-icon-check" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                
+                <span id="btn-text">Mark as Done</span>
+            </button>
+
+            <!-- Info Box -->
+            <div class="mt-6 w-full bg-slate-50 rounded-lg p-4 text-sm text-slate-500 flex flex-col gap-2">
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-2">
+                        <!-- Calendar Icon -->
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        Last completed:
+                    </span>
+                    <span id="last-date" class="font-medium text-slate-700">Never</span>
+                </div>
+                <div id="next-goal" class="hidden text-center text-xs text-orange-500 font-medium mt-1 bg-orange-50 py-1 px-2 rounded">
+                    Complete today to reach the next level!
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="bg-slate-50 p-4 border-t border-slate-100 flex justify-center">
+            <button id="reset-btn" class="text-slate-400 hover:text-red-500 text-xs flex items-center gap-1 transition-colors p-2 rounded hover:bg-slate-100">
+                <!-- Refresh Icon -->
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 12"/><path d="M3 3v9h9"/></svg>
+                Reset Progress
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. State Management ---
+        const getTodayString = () => new Date().toDateString(); // E.g., "Wed Nov 26 2025"
+        
+        // DOM Elements
+        const el = {
+            streakNumber: document.getElementById('streak-number'),
+            streakCircle: document.getElementById('streak-circle'),
+            streakPing: document.getElementById('streak-ping'),
+            flameIcon: document.getElementById('flame-icon'),
+            btn: document.getElementById('action-btn'),
+            btnText: document.getElementById('btn-text'),
+            btnIconTrophy: document.getElementById('btn-icon-trophy'),
+            btnIconCheck: document.getElementById('btn-icon-check'),
+            dateDisplay: document.getElementById('date-display'),
+            statusMessage: document.getElementById('status-message'),
+            lastDate: document.getElementById('last-date'),
+            nextGoal: document.getElementById('next-goal'),
+            resetBtn: document.getElementById('reset-btn')
+        };
+
+        // --- 2. Logic to Load Data ---
+        function loadData() {
+            const today = getTodayString();
+            const storedStreak = parseInt(localStorage.getItem('streak') || '0', 10);
+            const storedLastDate = localStorage.getItem('lastDate');
+
+            // Set Header Date
+            el.dateDisplay.innerText = new Date().toLocaleDateString(undefined, { 
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+            });
+
+            let currentStreak = 0;
+            let isDoneToday = false;
+
+            if (storedLastDate === today) {
+                // Done today
+                currentStreak = storedStreak;
+                isDoneToday = true;
+            } else if (storedLastDate) {
+                // Check if yesterday
+                const d1 = new Date(today);
+                const d2 = new Date(storedLastDate);
+                const diffTime = Math.abs(d1 - d2);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                if (diffDays === 1) {
+                    // Was yesterday, maintain streak
+                    currentStreak = storedStreak;
+                    isDoneToday = false;
+                } else {
+                    // Missed a day, reset logic (but keep visual 0)
+                    currentStreak = 0;
+                    isDoneToday = false;
+                }
+            }
+
+            updateUI(currentStreak, isDoneToday, storedLastDate);
+        }
+
+        // --- 3. Update UI Function ---
+        function updateUI(streak, isDone, lastDateStr) {
+            // Update Numbers
+            el.streakNumber.innerText = streak;
+            el.lastDate.innerText = lastDateStr === getTodayString() ? 'Today' : (lastDateStr || 'Never');
+
+            // Visual Styling based on streak > 0
+            if (streak > 0) {
+                el.streakCircle.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-300');
+                el.streakCircle.classList.add('bg-orange-50', 'border-orange-400', 'text-orange-500');
+                el.flameIcon.classList.remove('fill-slate-300');
+                el.flameIcon.classList.add('fill-orange-500', 'animate-bounce-slow');
+                el.streakPing.classList.remove('hidden');
+                el.streakNumber.classList.remove('text-slate-400');
+                el.streakNumber.classList.add('text-orange-600');
+            } else {
+                el.streakCircle.classList.add('bg-slate-50', 'border-slate-200', 'text-slate-300');
+                el.streakCircle.classList.remove('bg-orange-50', 'border-orange-400', 'text-orange-500');
+                el.flameIcon.classList.add('fill-slate-300');
+                el.flameIcon.classList.remove('fill-orange-500', 'animate-bounce-slow');
+                el.streakPing.classList.add('hidden');
+                el.streakNumber.classList.add('text-slate-400');
+                el.streakNumber.classList.remove('text-orange-600');
+            }
+
+            // Button State
+            if (isDone) {
+                el.btn.disabled = true;
+                el.btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'active:scale-95', 'hover:shadow-indigo-500/30', 'text-white');
+                el.btn.classList.add('bg-green-500', 'text-white', 'cursor-default', 'shadow-none');
+                el.btnText.innerText = "Completed for Today";
+                el.btnIconTrophy.classList.add('hidden');
+                el.btnIconCheck.classList.remove('hidden');
+                
+                el.statusMessage.innerText = "Great job! You're on fire! 🔥";
+                el.nextGoal.classList.add('hidden');
+            } else {
+                el.btn.disabled = false;
+                el.btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700', 'active:scale-95', 'hover:shadow-indigo-500/30', 'text-white');
+                el.btn.classList.remove('bg-green-500', 'cursor-default', 'shadow-none');
+                el.btnText.innerText = "Mark as Done";
+                el.btnIconTrophy.classList.remove('hidden');
+                el.btnIconCheck.classList.add('hidden');
+
+                el.statusMessage.innerText = streak > 0 ? "Keep the streak alive!" : "Start your journey today!";
+                
+                // Show motivation text only if streak > 0 and not done yet
+                if (streak > 0) {
+                    el.nextGoal.innerText = `Complete today to reach a ${streak + 1} day streak!`;
+                    el.nextGoal.classList.remove('hidden');
+                } else {
+                    el.nextGoal.classList.add('hidden');
+                }
+            }
+        }
+
+        // --- 4. Event Listeners ---
+        
+        el.btn.addEventListener('click', () => {
+            const today = getTodayString();
+            const currentStreak = parseInt(localStorage.getItem('streak') || '0', 10);
+            
+            // Logic: if we are clicking, we assume previous logic handled resets.
+            // But if stored streak was 0, it becomes 1.
+            // If stored streak was 5 (and last date was yesterday), it becomes 6.
+            // If stored streak was 5 (and last date was old), it reset to 0 on load, so now 1.
+            
+            // Re-verify logic incase they sat on page for days
+            const storedLastDate = localStorage.getItem('lastDate');
+            let newStreak = currentStreak;
+
+            if (storedLastDate) {
+                 const d1 = new Date(today);
+                 const d2 = new Date(storedLastDate);
+                 const diffDays = Math.ceil(Math.abs(d1 - d2) / (1000 * 60 * 60 * 24));
+                 
+                 if (diffDays > 1) newStreak = 0; // Reset if clicked after gap
+            }
+            
+            newStreak++;
+
+            // Save
+            localStorage.setItem('streak', newStreak);
+            localStorage.setItem('lastDate', today);
+
+            // Update UI
+            updateUI(newStreak, true, today);
+
+            // Confetti
+            triggerConfetti();
+        });
+
+        el.resetBtn.addEventListener('click', () => {
+            if (confirm("Are you sure you want to reset your progress completely?")) {
+                localStorage.setItem('streak', '0');
+                localStorage.removeItem('lastDate');
+                loadData(); // Reload UI
+            }
+        });
+
+        function triggerConfetti() {
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            })();
+        }
+
+        // Initialize
+        loadData();
+
+    </script>
+</body>
+</html>
+
